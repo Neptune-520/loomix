@@ -4,6 +4,7 @@ import type { EvidenceSource } from "../../evidence/domain-schema.ts";
 import { readOutfits } from "./outfits.ts";
 import { purchaseItemIds, type PurchaseCatalog } from "@loomix/schema/catalog";
 import { readReferences } from "./references.ts";
+import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 import { localizedSources, tableSource } from "./collection/evidence.ts";
 import type {
   CollectionMemberKind,
@@ -81,6 +82,7 @@ export function readCatalog({
   context,
   crafting,
   images,
+  blueprintImages,
   referencedItemIds = [],
   neighborOutfits = [],
   neighborImage,
@@ -91,6 +93,7 @@ export function readCatalog({
   context: ContentContext;
   crafting: ReturnType<typeof readCraftingRecipes>;
   images: ReturnType<typeof imageCollector>;
+  blueprintImages: ReadonlyMap<number, NeighborImageSlot>;
   referencedItemIds?: readonly number[];
   neighborOutfits?: readonly NeighborOutfit[];
   neighborImage: (reference: string, id: number) => ImageUse | null;
@@ -343,7 +346,10 @@ export function readCatalog({
   const referenced = readReferences(
     context,
     [...references].filter((id) => !formal.has(id)).sort((a, b) => a - b),
-    new Set(purchases.purchaseOffers.map((offer) => offer.currencyItemId)),
+    {
+      currencyIds: new Set(purchases.purchaseOffers.map((offer) => offer.currencyItemId)),
+      blueprintImages,
+    },
     images,
   );
   items.push(...referenced.items);

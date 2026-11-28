@@ -231,7 +231,7 @@ export function fixtureRequest({
   catalog,
   gameplayTags,
   hairDyeing = emptyHairDyeing(),
-  neighbors = { neighbors: [] },
+  neighbors = { commonUnlocks: [], neighbors: [] },
 }: {
   catalog: Catalog;
   gameplayTags: GameplayTags;
