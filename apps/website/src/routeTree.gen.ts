@@ -15,6 +15,7 @@ import { Route as ClothingRouteImport } from './routes/clothing'
 import { Route as CreaturesRouteImport } from './routes/creatures'
 import { Route as DishesRouteImport } from './routes/dishes'
 import { Route as FurnitureRouteImport } from './routes/furniture'
+import { Route as HairDyeingRouteImport } from './routes/hair-dyeing'
 import { Route as MiscellaneousRouteImport } from './routes/miscellaneous'
 import { Route as NeighborsRouteImport } from './routes/neighbors'
 import { Route as PlantsRouteImport } from './routes/plants'
@@ -53,6 +54,11 @@ const DishesRoute = DishesRouteImport.update({
 const FurnitureRoute = FurnitureRouteImport.update({
   id: '/furniture',
   path: '/furniture',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HairDyeingRoute = HairDyeingRouteImport.update({
+  id: '/hair-dyeing',
+  path: '/hair-dyeing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MiscellaneousRoute = MiscellaneousRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
   '/furniture': typeof FurnitureRoute
+  '/hair-dyeing': typeof HairDyeingRoute
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
   '/plants': typeof PlantsRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
   '/furniture': typeof FurnitureRoute
+  '/hair-dyeing': typeof HairDyeingRoute
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
   '/plants': typeof PlantsRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
   '/furniture': typeof FurnitureRoute
+  '/hair-dyeing': typeof HairDyeingRoute
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
   '/plants': typeof PlantsRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/creatures'
     | '/dishes'
     | '/furniture'
+    | '/hair-dyeing'
     | '/miscellaneous'
     | '/neighbors'
     | '/plants'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/creatures'
     | '/dishes'
     | '/furniture'
+    | '/hair-dyeing'
     | '/miscellaneous'
     | '/neighbors'
     | '/plants'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/creatures'
     | '/dishes'
     | '/furniture'
+    | '/hair-dyeing'
     | '/miscellaneous'
     | '/neighbors'
     | '/plants'
@@ -214,6 +226,7 @@ export interface RootRouteChildren {
   CreaturesRoute: typeof CreaturesRoute
   DishesRoute: typeof DishesRoute
   FurnitureRoute: typeof FurnitureRoute
+  HairDyeingRoute: typeof HairDyeingRoute
   MiscellaneousRoute: typeof MiscellaneousRoute
   NeighborsRoute: typeof NeighborsRoute
   PlantsRoute: typeof PlantsRoute
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/furniture'
       fullPath: '/furniture'
       preLoaderRoute: typeof FurnitureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hair-dyeing': {
+      id: '/hair-dyeing'
+      path: '/hair-dyeing'
+      fullPath: '/hair-dyeing'
+      preLoaderRoute: typeof HairDyeingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/miscellaneous': {
@@ -342,6 +362,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreaturesRoute: CreaturesRoute,
   DishesRoute: DishesRoute,
   FurnitureRoute: FurnitureRoute,
+  HairDyeingRoute: HairDyeingRoute,
   MiscellaneousRoute: MiscellaneousRoute,
   NeighborsRoute: NeighborsRoute,
   PlantsRoute: PlantsRoute,

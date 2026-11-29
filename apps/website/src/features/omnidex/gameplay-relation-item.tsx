@@ -15,6 +15,7 @@ export function GameplayRelationItem({
   cardBackground,
   quantity,
   note,
+  labelClassName,
   destination,
   variant = "default",
 }: {
@@ -25,6 +26,7 @@ export function GameplayRelationItem({
   cardBackground?: string | null;
   quantity?: number;
   note?: string;
+  labelClassName?: string;
   destination?: LinkComponentProps<"a">;
   variant?: "default" | "inline" | "overview";
 }) {
@@ -36,6 +38,7 @@ export function GameplayRelationItem({
       className={cn(
         "min-w-0 flex-1",
         cardBackground ? "wrap-anywhere whitespace-normal" : "truncate",
+        labelClassName,
       )}
       title={note ? `${name} ${note}` : name}
     >
@@ -99,7 +102,7 @@ export function GameplayRelationItem({
         {content}
       </Link>
     ) : (
-      <div className={layoutClass}>{content}</div>
+      <span className={layoutClass}>{content}</span>
     );
   }
 
