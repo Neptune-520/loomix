@@ -45,6 +45,8 @@ vp run @loomix/extraction#install-resources --resource-package <resource-package
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
 
+网站资源格式 33 将概念图标按客户端记录分组写入 `image-index.json`，并在菜谱中保留炊具和难度 ID。升级时从客户端快照运行 `refresh`，再验证并安装其输出的资源包。
+
 旧提取结果缺少索引时，运行 `vp run @loomix/extraction#init`，再用 `vp run @loomix/extraction#extract --environment <环境ID>` 重新提取。只查原图无需打包或安装。
 
 ## 故障恢复与清理

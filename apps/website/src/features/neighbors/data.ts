@@ -1,3 +1,4 @@
+import { indexConceptImages } from "../omnidex/concept-images";
 import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { parseCatalog } from "@loomix/schema/catalog";
 import { parseGameplayTags } from "@loomix/schema/gameplay-tags";
@@ -21,7 +22,16 @@ export async function readNeighborsData(load: ReturnType<typeof createResourceRe
     load("gameplay-tags", parseGameplayTags),
   ]);
   const image = createImageResolver(imageIndex);
-  return { view: toNeighborsView(database, image, catalog, gameplayTags), image };
+  return {
+    view: toNeighborsView(
+      database,
+      image,
+      catalog,
+      gameplayTags,
+      indexConceptImages(imageIndex.conceptIcons, image).giftPreferences.byId,
+    ),
+    image,
+  };
 }
 
 export async function loadNeighbors(request: typeof fetch = fetch): Promise<NeighborsData> {

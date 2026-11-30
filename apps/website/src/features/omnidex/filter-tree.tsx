@@ -6,6 +6,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/compon
 import { Field, FieldLabel } from "@/ui/components/field";
 import { cn } from "@/ui/lib/utils";
 import type { FilterOption } from "./filter-types";
+import { ConceptIcon } from "./concept-icon";
 
 function subtreeContainsSelected(option: FilterOption, selected: string[]): boolean {
   return (
@@ -85,6 +86,7 @@ export function FilterTreeOption({
                 disabled ? "cursor-not-allowed" : "cursor-pointer",
               )}
             >
+              <ConceptIcon icon={option.icon} />
               {option.label}
             </FieldLabel>
           </Field>

@@ -1,7 +1,15 @@
+import type { ConceptImage, NamedImages } from "./concept-images";
+export function withOptionIcons(options: FilterOption[], images?: NamedImages): FilterOption[] {
+  return options.map((option) => {
+    const icon = images?.get(option.value);
+    return icon ? { ...option, icon } : option;
+  });
+}
 export type FilterOption = {
   value: string;
   label: string;
   chipLabel?: string;
+  icon?: ConceptImage;
   children?: FilterOption[];
   count?: number;
   disabled?: boolean;

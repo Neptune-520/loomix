@@ -1,3 +1,4 @@
+import type { ConceptValue } from "../omnidex/concept-images";
 import type { LinkComponentProps } from "@tanstack/react-router";
 import type { DishItem } from "../omnidex-view";
 import type { ShopPurchaseQuotes } from "../omnidex/purchase-quotes";
@@ -18,7 +19,11 @@ export type DetailEntry = {
 export type NeighborAvatar = ReturnType<typeof neighborAvatar>;
 
 export type DetailField = { label: string; anchor?: string; fullWidth?: boolean } & (
-  | { kind: "text"; value: string | null | undefined }
+  | {
+      kind: "text";
+      value: string | null | undefined;
+      values?: readonly ConceptValue[];
+    }
   | { kind: "quantity"; value: string | number | null; hash?: string }
   | { kind: "hint"; value: string | null; retry?: () => void; live?: boolean }
   | { kind: "tags"; value: readonly DetailTag[] }
@@ -43,6 +48,15 @@ export type DetailFieldGroup = {
 
 export function textField(label: string, value: string | null | undefined): DetailField {
   return { kind: "text", label, value };
+}
+
+export function conceptField(label: string, values: readonly ConceptValue[]): DetailField {
+  return {
+    kind: "text",
+    label,
+    value: values.map((item) => item.label).join("，") || null,
+    values,
+  };
 }
 
 export function quantityField(

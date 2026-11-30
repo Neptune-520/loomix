@@ -1,4 +1,4 @@
-import { filterValues } from "../omnidex/filter-types";
+import { filterValues, withOptionIcons } from "../omnidex/filter-types";
 import { createNameMatcher } from "@/infrastructure/name-search";
 import type { FurnitureItem, FurnitureSet } from "../omnidex-view.ts";
 import { indexMembership } from "../omnidex/membership";
@@ -22,12 +22,18 @@ export function filterGroups(data: FurnitureData): FilterGroup[] {
     {
       key: "categories",
       label: "分类",
-      options: categories.map((value) => ({ value, label: value })),
+      options: withOptionIcons(
+        categories.map((value) => ({ value, label: value })),
+        data.categoryIcons,
+      ),
     },
     {
       key: "types",
       label: "类型",
-      options: options(data.items.map((row) => row.furnitureCategory)),
+      options: withOptionIcons(
+        options(data.items.map((row) => row.furnitureCategory)),
+        data.typeIcons,
+      ),
     },
     {
       key: "qualities",
