@@ -6,14 +6,11 @@ import {
   type ConceptValue,
 } from "./omnidex/concept-images.ts";
 import { formatFurnitureSize } from "./furniture/size";
-import { createRecordTagResolver, isListedItem } from "@loomix/schema/catalog";
+import { createRecordTagResolver, hasCatalogItemDetail } from "@loomix/schema/catalog";
 import type {
   Catalog,
   Collection,
-  CollectionMemberKind,
   DishEffect,
-  ItemKind,
-  Item,
   ItemOf,
   ListedItem,
   Quality,
@@ -32,7 +29,9 @@ import type { PlantsData } from "./plants/model";
 import { indexInspoCards, type InspoCardView } from "./omnidex/inspo-card";
 import { indexCookingItems, type CookingRecipeItemView } from "./dishes/recipe-items";
 import { indexPurchaseQuotes, purchasePriceSummary } from "./omnidex/purchase-quotes";
+import { catalogCategory, type CatalogCategory } from "./omnidex/category.ts";
 import type { ShopPurchaseQuotes } from "./omnidex/purchase-quotes";
+export { catalogCategory, type CatalogCategory };
 export type { PlantItem, PlantSeries } from "./plants/model";
 export type { DishEffect } from "@loomix/schema/catalog";
 
@@ -110,14 +109,6 @@ export type DishSeries = CatalogEntrySummary & {
   seriesName: string | null;
   dishIds: number[] | null;
 };
-export type CatalogCategory =
-  | "furniture"
-  | "clothing"
-  | "neighborOutfit"
-  | "creatures"
-  | "plants"
-  | "dishes"
-  | "miscellaneous";
 export type IngredientItem = CatalogEntrySummary & {
   catalogCategory: CatalogCategory;
   // 通用物品视图的浏览资格；菜谱的关联链接另由成品 ID 定位。
@@ -161,35 +152,10 @@ export interface OmnidexView {
   miscellaneous: MiscellaneousItem[];
 }
 
-const categoryByKind = {
-  furniture: "furniture",
-  inspoCard: "furniture",
-  clothing: "clothing",
-  appearance: "clothing",
-  neighborOutfit: "neighborOutfit",
-  creature: "creatures",
-  plant: "plants",
-  growthStage: "plants",
-  cropPlant: "plants",
-  flowerPlant: "plants",
-  seed: "plants",
-  dish: "dishes",
-  cookingRecipeItem: "dishes",
-  material: "miscellaneous",
-  reference: "miscellaneous",
-} as const satisfies Record<ItemKind, CatalogCategory>;
-
-export function catalogCategory(
-  entry: { kind: ItemKind } | { memberKind: CollectionMemberKind },
-): CatalogCategory {
-  return categoryByKind["kind" in entry ? entry.kind : entry.memberKind];
-}
 export const isCollection = (entry: ListedItem | Collection): entry is Collection =>
   "memberKind" in entry;
 
-export function hasCatalogItemDetail(item: Item) {
-  return isListedItem(item) && item.kind !== "inspoCard" && item.kind !== "cookingRecipeItem";
-}
+export { hasCatalogItemDetail };
 
 export const displayValues = (values: readonly string[] | null): string | null =>
   values?.join("，") || null;
