@@ -1,7 +1,7 @@
 import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon } from "lucide-react";
-import { ListCardSkeleton } from "../list-page/card-skeleton";
-import { compactGrid } from "../list-page/grid-layout";
 import type { ListTab } from "../list-page/page";
+import { itemDisplayPresentation } from "../omnidex/item-display-card";
+import { outfitDisplayPresentation } from "./clothing-card";
 import type { View } from "./search";
 
 export const title = "服饰";
@@ -28,7 +28,6 @@ export function listPresentation(view: View) {
   }[view];
   return {
     ...entry,
-    grid: compactGrid(view === "outfits" ? 124 : 78),
-    card: <ListCardSkeleton tags />,
+    ...(view === "outfits" ? outfitDisplayPresentation : itemDisplayPresentation()),
   };
 }

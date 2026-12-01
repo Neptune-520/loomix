@@ -1,8 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ListCardSkeleton } from "../list-page/card-skeleton";
-import { compactGrid } from "../list-page/grid-layout";
-import { RecordListCard } from "../omnidex/record-list-card";
-import { RecordImage } from "../omnidex/record-image";
+import { itemDisplayPresentation } from "../omnidex/item-display-card";
 import { recordColumns } from "../omnidex/table-columns";
 import { textColumn, tableLinkClassName } from "../list-page/table-columns";
 import { useOmnidexOrigin } from "../omnidex/navigation";
@@ -11,8 +8,7 @@ import { catalogEntryLocation } from "../omnidex/entry-location";
 
 export const catalogListPresentation = {
   toolbar: { title: "全部", searchLabel: "搜索物品名称", placeholder: "搜索物品名称或拼音…" },
-  grid: compactGrid(164),
-  card: <ListCardSkeleton tags />,
+  ...itemDisplayPresentation(),
 };
 
 export function RecordNameLink({
@@ -27,17 +23,6 @@ export function RecordNameLink({
     <Link {...catalogEntryLocation(record)} state={{ omnidexOrigin: origin }} className={className}>
       {record.name}
     </Link>
-  );
-}
-export function CatalogCard({ record }: { record: CatalogEntryRow }) {
-  return (
-    <RecordListCard
-      name={record.name}
-      image={<RecordImage image={record.image} name={record.name} />}
-      quality={record.quality}
-      tags={categoryNames[record.category]}
-      titleLink={<RecordNameLink record={record} />}
-    />
   );
 }
 export function catalogColumns() {

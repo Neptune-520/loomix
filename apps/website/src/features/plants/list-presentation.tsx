@@ -1,7 +1,7 @@
 import { BeanIcon, Flower2Icon, LayersIcon, SproutIcon } from "lucide-react";
-import { ListCardSkeleton } from "../list-page/card-skeleton";
-import { compactGrid } from "../list-page/grid-layout";
 import type { ListTab } from "../list-page/page";
+import { collectionDisplayPresentation } from "../omnidex/collection-display-card";
+import { itemDisplayPresentation } from "../omnidex/item-display-card";
 import type { View } from "./search";
 
 export const title = "植物";
@@ -24,7 +24,8 @@ export function listPresentation(view: View) {
   }[view];
   return {
     ...entry,
-    grid: compactGrid(view === "items" ? 78 : 124),
-    card: <ListCardSkeleton tags={view !== "seeds"} />,
+    ...(view === "series"
+      ? collectionDisplayPresentation
+      : itemDisplayPresentation({ showSubtitle: view !== "seeds" })),
   };
 }

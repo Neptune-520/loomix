@@ -1,0 +1,98 @@
+import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
+import { Skeleton } from "@/ui/components/skeleton";
+import { DisplayBase, DisplayBaseTint } from "../list-page/display-base";
+import { compactGrid } from "../list-page/grid-layout";
+import type { CatalogEntrySummary } from "../omnidex-view";
+import { catalogEntryLocation } from "./entry-location";
+import { useOmnidexOrigin } from "./navigation";
+import { PrismaticBaseLayers } from "./prismatic-base-layers";
+import { qualityNames } from "./quality";
+import { ResourceImage } from "@/ui/resource-image";
+
+const cardSize = { aspectRatio: 4 / 3, captionHeightRem: 3.25 };
+const stageClass = "relative isolate";
+const stageStyle = { aspectRatio: cardSize.aspectRatio };
+const captionClass = "flex min-w-0 flex-col items-center px-2 pt-1";
+const captionStyle = { height: `${cardSize.captionHeightRem}rem` };
+const qualityTints = ["#b2b1aa", "#83b4ba", "#b59abd", "#d3a436"] as const;
+
+export function ItemDisplayCard({
+  item,
+  subtitle,
+  variant = "list",
+}: {
+  item: Pick<CatalogEntrySummary, "id" | "name" | "image" | "quality">;
+  subtitle?: string | null;
+  variant?: "list" | "member";
+}) {
+  const origin = useOmnidexOrigin();
+  const { image, name, quality } = item;
+  const Title = variant === "member" ? "p" : "h2";
+
+  return (
+    <Link
+      {...catalogEntryLocation(item)}
+      state={{ omnidexOrigin: origin }}
+      className="group block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span aria-hidden="true" className={`${stageClass} block`} style={stageStyle}>
+        <DisplayBase>
+          {quality === 4 ? (
+            <PrismaticBaseLayers />
+          ) : (
+            <DisplayBaseTint
+              fill={qualityTints[quality ?? -1] ?? "var(--border)"}
+              cornerOpacity={quality === 3 ? 0.83 : undefined}
+            />
+          )}
+        </DisplayBase>
+        <ResourceImage
+          image={image}
+          name=""
+          inset="none"
+          background="none"
+          fallback="icon"
+          className="absolute inset-x-[12%] top-[-4%] aspect-auto h-[90%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
+        />
+      </span>
+      <div className={captionClass} style={captionStyle}>
+        <Title
+          className={cn(
+            "max-w-full font-heading font-semibold",
+            variant === "member" ? "line-clamp-2 text-sm/5" : "truncate text-base/6",
+          )}
+          title={name}
+        >
+          {name}
+        </Title>
+        {subtitle?.trim() ? (
+          <span className="max-w-full truncate text-xs/4 text-muted-foreground" title={subtitle}>
+            {subtitle}
+          </span>
+        ) : null}
+        {quality === null ? null : <span className="sr-only">品阶 {qualityNames[quality]}</span>}
+      </div>
+    </Link>
+  );
+}
+
+export function itemDisplayPresentation({ showSubtitle = true }: { showSubtitle?: boolean } = {}) {
+  return {
+    grid: compactGrid,
+    virtualCardSize: cardSize,
+    card: (
+      <div aria-hidden="true">
+        <div className={stageClass} style={stageStyle}>
+          <DisplayBase>
+            <DisplayBaseTint fill="var(--muted)" />
+          </DisplayBase>
+        </div>
+        <div className={`${captionClass} gap-1`} style={captionStyle}>
+          <Skeleton className="h-5 w-3/5" />
+          {showSubtitle ? <Skeleton className="h-3 w-1/3" /> : null}
+        </div>
+      </div>
+    ),
+  };
+}

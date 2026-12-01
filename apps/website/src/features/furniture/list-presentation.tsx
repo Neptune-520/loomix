@@ -1,7 +1,7 @@
 import { ArmchairIcon, LayersIcon } from "lucide-react";
-import { ListCardSkeleton } from "../list-page/card-skeleton";
-import { compactGrid, wideGrid } from "../list-page/grid-layout";
 import type { ListTab } from "../list-page/page";
+import { collectionDisplayPresentation } from "../omnidex/collection-display-card";
+import { itemDisplayPresentation } from "../omnidex/item-display-card";
 import type { View } from "./search";
 
 export const title = "家具";
@@ -16,12 +16,6 @@ export function listPresentation(view: View) {
   }[view];
   return {
     ...entry,
-    grid: view === "items" ? compactGrid(78) : wideGrid(124),
-    card:
-      view === "items" ? (
-        <ListCardSkeleton tags />
-      ) : (
-        <ListCardSkeleton imageClassName="aspect-2/1" tags />
-      ),
+    ...(view === "items" ? itemDisplayPresentation() : collectionDisplayPresentation),
   };
 }
