@@ -198,12 +198,15 @@ export function FilterPanel<K extends string>({
   );
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button variant="outline" />}>
+      <SheetTrigger render={<Button variant="secondary" />}>
         <SlidersHorizontalIcon data-icon="inline-start" />
         筛选
         {count > 0 && <Badge>{count}</Badge>}
       </SheetTrigger>
-      <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-md">
+      <SheetContent
+        className="data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+        data-omnidex-filter-sheet=""
+      >
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>

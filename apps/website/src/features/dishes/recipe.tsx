@@ -23,7 +23,7 @@ import {
 
 function ConditionToken({ token }: { token: RecipeConditionToken }) {
   if (token.kind === "tag")
-    return <Badge variant={token.resolved ? "secondary" : "outline"}>{token.label}</Badge>;
+    return <Badge variant={token.resolved ? "secondary" : "ghost"}>{token.label}</Badge>;
   return (
     <span
       className={
@@ -97,7 +97,7 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
             <div
               key={anchor}
               id={anchor}
-              className={`${slotSummaryClass} min-h-12 px-px py-2.5 text-sm not-last:border-b`}
+              className={`${slotSummaryClass} min-h-12 border-x border-x-transparent px-4 py-2.5 text-sm not-last:border-b`}
             >
               {label}
               <GameplayRelationItem
