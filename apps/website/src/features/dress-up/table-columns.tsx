@@ -11,20 +11,6 @@ import { indexMembership } from "../omnidex/membership";
 import type { View } from "./search";
 import type { DressUpRow } from "./data";
 
-function NameLink({ record }: { record: DressUpRow }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <Link
-      {...catalogEntryLocation(record)}
-      state={{ omnidexOrigin: origin }}
-      className={tableLinkClassName}
-      title={record.name}
-    >
-      {record.name}
-    </Link>
-  );
-}
-
 function MemberLinks({ groups, complete }: { groups: DressUpOutfit[]; complete: boolean }) {
   const origin = useOmnidexOrigin();
   return (
@@ -50,7 +36,7 @@ export function dressUpTableColumns(
   view: View,
   groups: DressUpOutfit[] = [],
 ): ListColumn<DressUpRow>[] {
-  const common = recordColumns<DressUpRow>((record) => <NameLink record={record} />);
+  const common = recordColumns<DressUpRow>();
   if (view === "outfits")
     return [
       ...common,

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { FORMAT_VERSION } from "@loomix/schema/common";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
+import type { Starsea } from "@loomix/schema/starsea";
 import {
   CatalogSchema,
   type Catalog,
@@ -239,12 +240,14 @@ export function fixtureRequest({
   gameplayTags,
   hairDyeing = emptyHairDyeing(),
   neighbors = { commonUnlocks: [], neighbors: [] },
+  starsea = { regions: [], islets: [], iconStyles: [] },
   imageIndex = imageIndexFixture(catalog, hairDyeing),
 }: {
   catalog: Catalog;
   gameplayTags: GameplayTags;
   hairDyeing?: HairDyeing;
   neighbors?: Neighbors;
+  starsea?: Starsea;
   imageIndex?: ImageIndex;
 }): typeof fetch {
   const documents = {
@@ -258,7 +261,7 @@ export function fixtureRequest({
     "gameplay-tags": gameplayTags,
     catalog,
     neighbors,
-    starsea: { regions: [], islets: [], iconStyles: [] },
+    starsea,
     vignettes: { templates: [], fallbackItems: [] },
     "hair-dyeing": hairDyeing,
     "image-index": imageIndex,

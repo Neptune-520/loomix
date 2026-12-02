@@ -67,7 +67,7 @@ function CandidateItems({ slot }: { slot: DishTagsSlotView }) {
         <li key={item.id} className="min-w-0">
           <GameplayRelationItem
             name={item.name}
-            image={item.image}
+            media={item.image}
             note={item.browsable === false ? "无图鉴详情" : undefined}
             destination={item.browsable === false ? undefined : catalogEntryLocation(item)}
           />
@@ -104,7 +104,7 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
               <GameplayRelationItem
                 variant="inline"
                 name={slot.item.name}
-                image={slot.item.image}
+                media={slot.item.image}
                 destination={
                   slot.item.browsable === false ? undefined : catalogEntryLocation(slot.item)
                 }
@@ -156,7 +156,7 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
               className="aspect-212/254 w-full"
             />
           ) : (
-            <ResourceImage image={item.image} name={item.name} inset="sm" fallback="icon" />
+            <ResourceImage image={item.image} name={item.name} variant="thumbnail" />
           )}
         </Link>
       ))}

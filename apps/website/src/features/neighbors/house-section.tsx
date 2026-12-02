@@ -33,7 +33,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
           <li key={material.itemId} className="min-w-0">
             <GameplayRelationItem
               name={material.name}
-              image={material.image}
+              media={material.image}
               quantity={material.quantity}
               destination={relatedItemLocation({
                 id: material.itemId,
@@ -50,7 +50,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
 export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
   return (
     <div className="grid gap-3">
-      <div className="grid auto-cols-fr grid-flow-col gap-6 rounded-xl bg-muted/60 px-2 py-3 @min-[27rem]/detail-content:p-4">
+      <div className="grid auto-cols-fr grid-flow-col gap-6 rounded-xl bg-card px-2 py-3 @min-[27rem]/detail-content:p-4">
         {stages.map((stage, index) => (
           <figure key={stage.id} className="min-w-0 text-center">
             <div className="relative">
@@ -67,11 +67,8 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
                 className="h-[clamp(6.875rem,23cqw,10.5rem)]"
               />
             </div>
-            <figcaption className="mt-1 grid gap-0.5">
-              <span className="text-xs font-medium text-primary-foreground dark:text-primary">
-                {stage.level} 级
-              </span>
-              <strong className="text-sm font-semibold wrap-anywhere">{stage.name}</strong>
+            <figcaption className="mt-3 text-sm font-semibold wrap-anywhere">
+              {stage.name}
             </figcaption>
           </figure>
         ))}
