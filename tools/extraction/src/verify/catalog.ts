@@ -14,6 +14,7 @@ import type { SupplementalAdmissions } from "../extraction/source/catalog/admiss
 import { verifyAppearanceAdmissions } from "./appearance.ts";
 import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 import { verifyCookingItems } from "./cooking.ts";
+import { verifyUtilityItems } from "./utility-items.ts";
 import { profile } from "../profile.ts";
 
 const text = (value: string | null) =>
@@ -36,6 +37,7 @@ export function verifyCatalogSources(
   tables: Tables,
   source: string,
   fieldEvidence: readonly FieldEvidence[] = [],
+  relatedItemIds: readonly number[] = [],
 ): ReadonlySet<number> {
   const manifest = readJson<BinDataAsset[]>(path.join(source, "bindata-manifest.json"));
   const asset = (name: string) => {
@@ -282,6 +284,7 @@ export function verifyCatalogSources(
     ...cardIds,
     ...verifyCookingItems(dataset.catalog, tables, observations.diagnostics.cookingItemExclusions),
     ...outfits.map((row) => tables.id(row)),
+    ...relatedItemIds,
   ]);
   const expectedStages = new Set(
     observations.diagnostics.collection.growths.flatMap((growth) =>
@@ -297,6 +300,8 @@ export function verifyCatalogSources(
     "Exact additional growth stage admission",
   );
   for (const id of extraStages) expectedFormal.add(id);
+  for (const id of verifyUtilityItems(dataset, tables, fieldEvidence, expectedFormal))
+    expectedFormal.add(id);
   const actualFormal = [
     ...dataset.catalog.items.filter((entry) => entry.kind !== "reference"),
     ...dataset.catalog.collections,

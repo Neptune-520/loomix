@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { clientIconSlots } from "../extraction/client-icons/model.ts";
 import { clientIconAtlas } from "../extraction/client-icons/resolve.ts";
-import { neighborImageSlots, type NeighborImageSlot } from "../extraction/neighbor-images/model.ts";
+import { neighborImageSlots } from "../extraction/neighbor-images/model.ts";
+import { groupBy } from "../workflow/group-by.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
@@ -230,7 +231,11 @@ export function verifyImages(
       "Decoded original dimensions",
     );
   }
-  const resolved = (reference: string, allowAtlasName: boolean): IndexedAsset | undefined => {
+  const resolved = (
+    reference: string,
+    allowAtlasName: boolean,
+    preferSprite: boolean,
+  ): IndexedAsset | undefined => {
     const key = normalize(`assets/moleres/rel/sres/${reference}`);
     const preferred = (entries: IndexedAsset[]) => {
       const overlays = entries.filter((entry) => /(?:^|\/)Persistent\//i.test(entry.Source));
@@ -241,14 +246,23 @@ export function verifyImages(
       );
       return active[0];
     };
+    const sprite = () =>
+      preferred(
+        (byContainer.get(`Sprite:${key}`) ?? []).filter(
+          (entry) =>
+            entry.Name && normalize(entry.Name) === normalize(reference.split("/").at(-1)!),
+        ),
+      );
+    if (preferSprite) {
+      const exact = sprite();
+      if (exact) return exact;
+    }
     const texture = preferred(byContainer.get(`Texture2D:${key}`) ?? []);
     if (texture && !texture.Name?.startsWith("sactx-")) return texture;
-    const sprite = preferred(
-      (byContainer.get(`Sprite:${key}`) ?? []).filter(
-        (entry) => entry.Name && normalize(entry.Name) === normalize(reference.split("/").at(-1)!),
-      ),
+    return (
+      (!preferSprite ? sprite() : undefined) ??
+      (allowAtlasName ? preferred(bySpriteFolderAndName.get(key) ?? []) : undefined)
     );
-    return sprite ?? (allowAtlasName ? preferred(bySpriteFolderAndName.get(key) ?? []) : undefined);
   };
   const expectedBindings: ImageBinding[] = [];
   const candidateKeys = new Set(
@@ -309,27 +323,28 @@ export function verifyImages(
     assert.deepEqual(item.front.background, { use }, `Creation card image owner ${item.id}`);
     inspoCardUses.add(use);
   }
-  const paymentIds = new Set(
-    observations.catalog.purchaseOffers.map((offer) => offer.currencyItemId),
+  const blueprints = groupBy(
+    observations.neighborImages.flatMap(({ blueprints }) => blueprints),
+    ({ itemId }) => `item:${itemId}:image`,
   );
-  const blueprints = new Map<string, NeighborImageSlot>(
-    observations.neighborImages.flatMap(({ blueprints }) =>
-      blueprints.map(({ itemId, large }) => [`item:${itemId}:image`, large] as const),
-    ),
-  );
-  const currencyUses = new Set<string>();
+  const relatedIconUses = new Set<string>();
   for (const item of observations.catalog.items) {
-    if (item.kind !== "reference") continue;
     const use = `item:${item.id}:image`;
-    if (blueprints.has(use)) {
+    if (item.kind === "neighborHouseBlueprint") {
+      assert.ok(blueprints.has(use));
       assert.deepEqual(item.image, { use }, `Blueprint image owner ${item.id}`);
-    } else if (paymentIds.has(item.id)) {
-      assert.deepEqual(item.image, { use }, `Currency image owner ${item.id}`);
-      currencyUses.add(use);
-    } else assert.equal(item.image, null, `Reference image scope ${item.id}`);
+      continue;
+    }
+    if (item.kind === "utilityItem") {
+      assert.deepEqual(item.image, { use }, `Related item icon owner ${item.id}`);
+      relatedIconUses.add(use);
+    } else if (item.kind === "reference") {
+      assert.equal(item.image, null, `Reference image scope ${item.id}`);
+    }
   }
   for (const need of observations.imageNeeds) {
-    const blueprint = blueprints.get(need.id);
+    const blueprintUsages = blueprints.get(need.id);
+    const blueprint = blueprintUsages?.[0]?.large;
     const record = observations.diagnostics.collection.items.find(
       (entry) => entry.id === need.owner.id,
     );
@@ -353,7 +368,7 @@ export function verifyImages(
       need.owner.kind === "item" &&
       need.owner.field === "front.background" &&
       observations.catalog.items.some(
-        (item) => item.id === need.owner.id && item.kind === "reference",
+        (item) => item.id === need.owner.id && item.kind === "appearanceUnlockCard",
       );
     const inspoCard =
       need.owner.kind === "item" &&
@@ -392,30 +407,31 @@ export function verifyImages(
     } else {
       references = configuredReferences(need, observations, tables, source, dyeingIcons);
     }
-    if (blueprint) {
+    if (blueprint && blueprintUsages) {
       const config = blueprint.configuration[0]!;
       references = [config.reference];
       assert.equal(need.required, true, `Required blueprint illustration ${need.id}`);
-      assert.deepEqual(need.sources, [
-        {
-          kind: "table",
-          file: "prepared/ed.obb",
-          table: profile.roots.ui,
-          rowOffset: config.rowOffset,
-          fields: [0, 5],
-        },
-      ]);
+      assert.deepEqual(
+        need.sources,
+        blueprintUsages.flatMap(({ large }) => {
+          assert.equal(large.object, blueprint.object);
+          return large.configuration.map((entry) =>
+            fieldSource({ root: profile.roots.ui, rowOffset: entry.rowOffset }, [0, 5]),
+          );
+        }),
+      );
       blueprints.delete(need.id);
     }
-    const currency = currencyUses.delete(need.id);
-    if (currency) {
+    const relatedIcon = relatedIconUses.delete(need.id);
+    if (relatedIcon) {
       assert.deepEqual(need.owner, { kind: "item", id: need.owner.id, field: "image" });
       const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === need.owner.id);
       const paths = (row: (typeof rows)[number] | undefined) => [
-        ...new Set([4, 5].flatMap((field) => tables.string(row, field) || [])),
+        ...new Set([5, 4].flatMap((field) => tables.string(row, field) || [])),
       ];
       references = paths(rows[0]);
-      for (const row of rows) assert.deepEqual(paths(row), references, "Consistent currency icons");
+      for (const row of rows)
+        assert.deepEqual(paths(row), references, "Consistent related item icons");
       assert.deepEqual(
         need.sources,
         rows.length
@@ -427,7 +443,7 @@ export function verifyImages(
               fields: [0, 4, 5],
             }))
           : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
-        `Currency image provenance ${need.id}`,
+        `Related item icon provenance ${need.id}`,
       );
     }
     const dyeing = need.owner.kind === "hairColorGroup" || need.owner.kind === "hairColorBlock";
@@ -467,14 +483,7 @@ export function verifyImages(
     }
     assert.deepEqual(need.references, references, `Independent image configuration ${need.id}`);
     const additional = need.owner.kind === "neighbor" && need.owner.field.startsWith("images.");
-    // 支付物品选首个可定位的配置，小图优先于大图。
-    const eligible = currency
-      ? references.slice(
-          0,
-          references.findIndex((ref) => ref.startsWith("UISprite/") && resolved(ref, true)) + 1,
-        )
-      : references;
-    const candidates = eligible.flatMap((reference, rank) => {
+    const candidates = references.flatMap((reference, rank) => {
       if (placeholderOnly) return [];
       if (blueprint) return [{ reference, rank, object: blueprint.object }];
       if (inspoCard) {
@@ -544,7 +553,8 @@ export function verifyImages(
       if (!reference.startsWith("UISprite/")) return [];
       const asset = resolved(
         reference,
-        currency || need.owner.kind.startsWith("starsea") || variant === "card-background",
+        relatedIcon || need.owner.kind.startsWith("starsea") || variant === "card-background",
+        relatedIcon,
       );
       if (cardBackground) {
         assert.equal(asset?.Type, "Sprite");
@@ -585,7 +595,7 @@ export function verifyImages(
     });
   }
   assert.equal(inspoCardUses.size, 0, "Every creation card has a background lookup");
-  assert.equal(currencyUses.size, 0, "Every payment reference has an image lookup");
+  assert.equal(relatedIconUses.size, 0, "Every related item icon has an image lookup");
   assert.equal(blueprints.size, 0, "Every house blueprint has its large illustration");
   assert.deepEqual(
     [...objects.keys()].sort(),

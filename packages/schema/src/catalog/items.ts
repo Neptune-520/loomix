@@ -60,6 +60,12 @@ export const ItemSchema = z.discriminatedUnion("kind", [
   }),
   categorized.extend({ kind: z.literal("clothing") }),
   categorized.extend({ kind: z.literal("appearance") }),
+  item.extend({
+    kind: z.literal("appearanceUnlockCard"),
+    unlocksAppearanceId: IdSchema,
+    front: cardFront.nullable(),
+  }),
+  item.extend({ kind: z.literal("neighborHouseBlueprint") }),
   categorized.extend({
     kind: z.literal("neighborOutfit"),
     neighborId: IdSchema.nullable(),
@@ -98,6 +104,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     cooking: CookingRecipeSchema.nullable(),
   }),
   item.extend({ kind: z.literal("material") }),
+  item.extend({ kind: z.literal("utilityItem") }),
   // 仅被正式数据引用、未纳入本站正式收录范围的物品。
   z.strictObject({
     kind: z.literal("reference"),
@@ -105,9 +112,6 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     name: z.string().min(1),
     description: NullableTextSchema,
     image: ImageRefSchema.nullable(),
-    unlocksAppearanceId: IdSchema.optional(),
-    front: cardFront.optional(),
-    acquisitionHints: acquisitionHints.optional(),
   }),
 ]);
 
@@ -145,7 +149,13 @@ export type CollectionMemberKind = z.infer<typeof CollectionMemberKindSchema>;
 export const isListedItem = (item: Item): item is ListedItem => item.kind !== "reference";
 
 export function hasCatalogItemDetail(item: Item) {
-  return isListedItem(item) && item.kind !== "inspoCard" && item.kind !== "cookingRecipeItem";
+  return (
+    isListedItem(item) &&
+    item.kind !== "inspoCard" &&
+    item.kind !== "cookingRecipeItem" &&
+    item.kind !== "appearanceUnlockCard" &&
+    item.kind !== "neighborHouseBlueprint"
+  );
 }
 
 export function flowerSeriesRecipes(

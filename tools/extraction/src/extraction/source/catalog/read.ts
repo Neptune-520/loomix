@@ -5,13 +5,16 @@ import type {
   ImageUse,
   SourceProof,
 } from "../../model.ts";
-import type { EvidenceSource } from "../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldEvidence } from "../../evidence/domain-schema.ts";
 import { readOutfits } from "./outfits.ts";
 import { purchaseItemIds, recipeSlotItemIds, type PurchaseCatalog } from "@loomix/schema/catalog";
 import { readReferences } from "./references.ts";
 import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
+import { readHouseBlueprints } from "./house-blueprints.ts";
+import { readUtilityItems } from "./utility-items.ts";
+import type { DyeingObservation } from "../hair-dyeing/read.ts";
 import type { IndexedAsset } from "../../types.ts";
-import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
+import type { NeighborImageRecords } from "../../neighbor-images/model.ts";
 import { localizedSources, tableSource } from "./collection/evidence.ts";
 import type { CollectionMemberKind, Growth, ItemOf } from "@loomix/schema/catalog";
 import { readPlantStages } from "./plants/stage-items.ts";
@@ -61,24 +64,28 @@ function toGrowth(growth: ObservedGrowth): Growth {
 
 export function readCatalog({
   purchases,
+  purchaseProofs,
+  hairDyeing,
   observations,
   context,
   crafting,
   images,
   assetIndex,
-  blueprintImages,
+  neighborImages,
   referencedItemIds = [],
   neighborOutfits = [],
   neighborImage,
   outfitSourcesById,
 }: {
   purchases: PurchaseCatalog;
+  purchaseProofs: readonly FieldEvidence[];
+  hairDyeing: Pick<DyeingObservation, "data" | "proofs">;
   observations: CollectionObservations;
   context: ContentContext;
   crafting: ReturnType<typeof readCraftingRecipes>;
   images: ReturnType<typeof imageCollector>;
   assetIndex: readonly IndexedAsset[];
-  blueprintImages: ReadonlyMap<number, NeighborImageSlot>;
+  neighborImages: NeighborImageRecords;
   referencedItemIds?: readonly number[];
   neighborOutfits?: readonly NeighborOutfit[];
   neighborImage: (reference: string, id: number) => ImageUse | null;
@@ -317,6 +324,32 @@ export function readCatalog({
   for (const stage of stages.items) admitted.add(stage.id);
   items.push(...stages.items);
   proofs.push(...stages.proofs);
+  const unlockCards = readAppearanceUnlockCards(
+    context,
+    items.filter((item) => item.kind === "appearance"),
+    assetIndex,
+    images,
+    tagIds,
+  );
+  const blueprints = readHouseBlueprints(context, neighborImages, images, tagIds);
+  for (const item of [...unlockCards.items, ...blueprints.items]) {
+    if (admitted.has(item.id)) throw new Error(`Conflicting ${item.kind} identity ${item.id}`);
+    admitted.add(item.id);
+    items.push(item);
+  }
+  proofs.push(...unlockCards.proofs, ...blueprints.proofs);
+  const utility = readUtilityItems(
+    context,
+    admitted,
+    hairDyeing,
+    purchases,
+    purchaseProofs,
+    images,
+    tagIds,
+  );
+  for (const item of utility.items) admitted.add(item.id);
+  items.push(...utility.items);
+  proofs.push(...utility.proofs);
   const formal = new Set([...items, ...collections].map((entry) => entry.id));
   if (formal.size !== items.length + collections.length)
     throw new Error("Catalog classification conflict");
@@ -339,21 +372,9 @@ export function readCatalog({
   const referenced = readReferences(
     context,
     [...references].filter((id) => !formal.has(id)).sort((a, b) => a - b),
-    {
-      currencyIds: new Set(purchases.purchaseOffers.map((offer) => offer.currencyItemId)),
-      blueprintImages,
-    },
-    images,
   );
-  const unlockCards = readAppearanceUnlockCards(
-    context,
-    referenced.items,
-    new Set(items.filter((item) => item.kind === "appearance").map(({ id }) => id)),
-    assetIndex,
-    images,
-  );
-  items.push(...unlockCards.items);
-  proofs.push(...referenced.proofs, ...unlockCards.proofs);
+  items.push(...referenced.items);
+  proofs.push(...referenced.proofs);
   items.sort((a, b) => a.id - b.id);
   collections.sort((a, b) => a.id - b.id);
   return {
@@ -362,7 +383,7 @@ export function readCatalog({
     crafting: crafting.audit,
     harvestableExclusions: stages.exclusions,
     cookingItemExclusions: cookingItems.exclusions,
-    appearanceUnlockExclusions: unlockCards.exclusions,
+    appearanceUnlockDiagnostics: unlockCards.diagnostics,
   };
 }
 

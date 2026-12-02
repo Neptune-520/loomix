@@ -202,15 +202,13 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   const catalog = readCatalog({
     assetIndex: index,
     purchases: purchases.data,
+    purchaseProofs: purchases.proofs,
+    hairDyeing,
     observations: collection.catalog,
     context,
     crafting,
     images,
-    blueprintImages: new Map(
-      neighborImages.flatMap(({ blueprints }) =>
-        blueprints.map(({ itemId, large }) => [itemId, large] as const),
-      ),
-    ),
+    neighborImages,
     referencedItemIds: [
       ...neighborReferencedItemIds(neighbors.database),
       ...starseaItemIds(starsea.data.islets),
@@ -300,7 +298,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       cooking: content.cookingAudit,
       crafting: catalog.crafting,
       cookingItemExclusions: catalog.cookingItemExclusions,
-      appearanceUnlockExclusions: catalog.appearanceUnlockExclusions,
+      appearanceUnlockDiagnostics: catalog.appearanceUnlockDiagnostics,
       neighbors: neighbors.audit,
     },
   };
