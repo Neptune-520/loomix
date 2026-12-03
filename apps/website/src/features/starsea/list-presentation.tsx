@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { WideNameCellSkeleton } from "@/features/list-page/card-skeleton";
-import { wideGrid } from "@/features/list-page/grid-layout";
+import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
+import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import {
   textColumn,
   tableLinkClassName,
   type ListColumn,
-} from "@/features/list-page/table-columns";
-import { ResourceImage } from "@/ui/resource-image";
+} from "@/features/wiki-pages/list-page/table-columns";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import type { StarseaSearch } from "./search";
 import type { StarseaIslet } from "./view";

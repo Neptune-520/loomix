@@ -1,10 +1,10 @@
-import { ListPage } from "@/features/list-page/page";
-import { ListToolbar } from "@/features/list-page/toolbar";
-import { choiceFilterChips, ListChoiceFilter } from "@/features/list-page/choice-filter";
-import { ListResultsSummary } from "@/features/list-page/results-summary";
-import { ListResults } from "@/features/list-page/results";
-import { ListEmpty } from "@/features/list-page/states";
-import { useListLayout } from "@/features/list-page/use-list-layout";
+import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
+import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
+import { ListResults } from "@/features/wiki-pages/list-page/results";
+import { ListEmpty } from "@/features/wiki-pages/list-page/states";
+import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import {
   filterVignettes,
   vignetteSearchDefaults,

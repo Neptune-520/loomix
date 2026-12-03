@@ -1,6 +1,6 @@
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
-import { createNameMatcher } from "@/infrastructure/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import {
   Accordion,
   AccordionContent,

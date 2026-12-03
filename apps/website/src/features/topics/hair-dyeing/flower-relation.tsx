@@ -1,5 +1,5 @@
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { qualityNames } from "@/features/omnidex/quality";
 import type { DyeFlower } from "./model";
 

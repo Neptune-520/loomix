@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Skeleton } from "@/ui/components/skeleton";
-import { DisplayBase, DisplayBaseTint } from "../list-page/display-base";
-import { compactGrid } from "../list-page/grid-layout";
-import type { CatalogEntrySummary } from "../omnidex-view";
+import { DisplayBase, DisplayBaseTint } from "@/features/wiki-pages/list-page/display-base";
+import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
+import type { CatalogEntrySummary } from "./data/entry";
 import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 import { PrismaticBaseLayers } from "./prismatic-base-layers";
 import { qualityNames } from "./quality";
-import { ResourceImage } from "@/ui/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 
 const cardSize = { aspectRatio: 4 / 3, captionHeightRem: 3.25 };
 const stageClass = "relative isolate";

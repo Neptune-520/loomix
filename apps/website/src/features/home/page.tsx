@@ -1,8 +1,8 @@
 import mark from "@/assets/home/mark.webp";
-import { site } from "@/site";
+import { site } from "@/features/site-info/site";
 import { useEventClock } from "../events/clock";
 import { beijingDay } from "../events/time";
-import { SiteNoticeFooter } from "../layout/site-notice";
+import { SiteNoticeFooter } from "@/features/site-info/site-notice";
 import { DesktopGrid } from "./desktop-grid";
 
 export function HomePage() {

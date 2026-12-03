@@ -7,7 +7,7 @@ import {
   starseaSearchSchema,
 } from "@/features/starsea/search";
 import { StarseaError, StarseaListLoading } from "@/features/starsea/states";
-import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/starsea")({
   ssr: false,

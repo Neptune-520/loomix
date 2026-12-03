@@ -1,5 +1,5 @@
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
-import { catalogItem, omnidexNavigation } from "../layout/navigation";
+import { catalogItem, omnidexNavigation } from "./list-navigation";
 
 export const catalogEntryPath = "/catalog/$id";
 export const catalogEntryRouteId = "/catalog_/$id";
@@ -33,7 +33,12 @@ export function omnidexOrigin(location: ParsedLocation): OmnidexOrigin | undefin
     return origin;
 }
 
-type OmnidexListDestination = {
+export function omnidexOriginPath(location: ParsedLocation) {
+  const origin = omnidexOrigin(location);
+  return origin && omnidexListPath(origin.href);
+}
+
+export type OmnidexListDestination = {
   to: NonNullable<ReturnType<typeof omnidexListPath>>;
   search: Record<string, unknown>;
 };

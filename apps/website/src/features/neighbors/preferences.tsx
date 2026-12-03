@@ -1,13 +1,13 @@
-import { catalogItem } from "@/features/layout/navigation";
-import { ConceptIcon } from "../omnidex/concept-icon";
+import { catalogItem } from "@/features/omnidex/list-navigation";
+import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import { Badge } from "@/ui/components/badge";
 import { Card, CardContent, CardHeader } from "@/ui/components/card";
 import type { NeighborDetail } from "./data";
 import { Link } from "@tanstack/react-router";
-import { catalogSearchForTag } from "../catalog/search";
+import { catalogSearchForTag } from "../omnidex/browse/search";
 import { relatedItemLocation } from "../omnidex/entry-location";
-import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
-import { cardFaceMedia } from "../omnidex/card-face-image";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { cardFaceMedia } from "@/features/resources/card-face-image";
 
 export function NeighborPreferences({
   preferences,

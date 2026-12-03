@@ -1,9 +1,9 @@
 import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { SwatchFace } from "@/features/dress-up/swatch-face";
+import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import { QualityBar, qualityNames } from "@/features/omnidex/quality";
-import { ResourceImage } from "@/ui/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { Table } from "@/ui/components/table";
 import { Toggle } from "@/ui/components/toggle";
 import { FlowerRelation } from "./flower-relation";

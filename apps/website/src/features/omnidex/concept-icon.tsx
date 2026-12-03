@@ -1,6 +1,19 @@
-import type { ConceptImage, ConceptValue } from "./concept-images";
-import { resourceUrl } from "@/infrastructure/resources";
+import type { ConceptImage, ConceptValue } from "./data/concept-images";
+import { resourceUrl } from "@/features/resources/reader";
 import { cn } from "@/ui/lib/utils";
+import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
+
+export function conceptField(label: string, values: readonly ConceptValue[]): DetailField {
+  return {
+    kind: "content",
+    label,
+    value: values.length ? (
+      <p className="py-1 whitespace-pre-line">
+        <ConceptValues values={values} />
+      </p>
+    ) : null,
+  };
+}
 
 export function ConceptIcon({ icon }: { icon?: ConceptImage | null }) {
   if (!icon) return null;

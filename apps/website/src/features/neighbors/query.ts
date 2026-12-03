@@ -1,4 +1,4 @@
-import { createNameMatcher } from "@/infrastructure/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import type { NeighborsData } from "./data";
 import type { NeighborsSearch } from "./search";
 

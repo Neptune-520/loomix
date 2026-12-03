@@ -2,8 +2,12 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { QualityBadge } from "./quality";
-import { ResourceImage } from "@/ui/resource-image";
-import { tableLinkClassName, TextCell, type ListColumn } from "../list-page/table-columns";
+import { ResourceImage } from "@/features/resources/resource-image";
+import {
+  tableLinkClassName,
+  TextCell,
+  type ListColumn,
+} from "@/features/wiki-pages/list-page/table-columns";
 import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 

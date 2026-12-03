@@ -1,9 +1,33 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { resourceUrl } from "@/infrastructure/resources";
+import { use, useState } from "react";
+import { resourceUrl } from "@/features/resources/reader";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
-import type { NeighborAvatar } from "../detail-page/field-model";
-import { useOmnidexOrigin } from "../omnidex/navigation";
+import { RelationLinkState } from "@/features/entry-relations/relation-link-state";
+
+type NeighborAvatar = { id: number; name: string; avatar: string | null };
+
+export function NeighborAvatars({
+  neighbors,
+  hash,
+}: {
+  neighbors: readonly (NeighborAvatar & { caption?: string })[];
+  hash?: string;
+}) {
+  return (
+    <ul className="flex flex-wrap gap-x-1">
+      {neighbors.map((neighbor) => (
+        <li key={neighbor.id} className="flex min-w-0 items-center gap-1.5">
+          <NeighborAvatarLink neighbor={neighbor} hash={hash} />
+          {neighbor.caption && (
+            <span className="mr-2 text-xs/5 wrap-anywhere text-muted-foreground">
+              {neighbor.caption}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function NeighborAvatarLink({
   neighbor,
@@ -12,7 +36,7 @@ export function NeighborAvatarLink({
   neighbor: NeighborAvatar;
   hash?: string;
 }) {
-  const origin = useOmnidexOrigin();
+  const state = use(RelationLinkState);
   const [failed, setFailed] = useState<string | null>(null);
   const image = neighbor.avatar;
   const link = (
@@ -20,7 +44,7 @@ export function NeighborAvatarLink({
       to="/neighbors/$id"
       params={{ id: String(neighbor.id) }}
       hash={hash}
-      state={{ omnidexOrigin: origin }}
+      state={state}
       aria-label={neighbor.name}
       className="inline-flex min-h-8 items-center rounded-sm underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring"
     >
