@@ -6,13 +6,21 @@
 
 按[根 README](../../README.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。
 
-导入包含 `config.ini` 和客户端数据目录的文件夹。可使用绝对路径或相对仓库根目录的路径。
+在 Mac 上首次获取或更新国服 PC 客户端，运行：
+
+```sh
+vp run @loomix/extraction#client -- sync
+```
+
+同步覆盖游戏、中文语音和三个热更新渠道，成功后直接在共享目录 `clients/` 封存只读快照，打印快照 ID 和目录。重跑时会检查官方清单；同版复用快照，换版复用旧快照中匹配的基础包分块和热更新文件，保留旧快照。下载中断后重跑同一命令即可。
+
+已有本地客户端时，也可以直接导入包含 `config.ini` 和客户端数据目录的文件夹：
 
 ```sh
 vp run @loomix/extraction#client -- import --source /path/to/client
 ```
 
-导入会校验并冻结客户端，打印快照 ID。提取器仅支持[版本配置](src/profile.ts)指定的公测 `1.0.0` 预下载版本。`init` 和 `refresh` 自动选择匹配的快照，有多个匹配时加 `--snapshot <完整 ID>`。客户端换版时，先更新版本配置并复核提取规则，再导入新快照。
+同步和导入均可封存新版本。提取器仅支持[版本配置](src/profile.ts)指定的修订；换版后先复核提取规则并更新版本配置，再执行提取。`init` 和 `refresh` 自动选择匹配的快照，有多个匹配时加 `--snapshot <完整 ID>`。
 
 ## 提取、打包与本地安装
 

@@ -8,10 +8,12 @@ import { verifyResourcePackage } from "./verify.ts";
 import { errorDetails } from "./workflow/errors.ts";
 import { assertIdentity, repoRoot } from "./paths.ts";
 import { importClient } from "./client/snapshot.ts";
+import { syncClient } from "./client/download/sync.ts";
 import { profile } from "./profile.ts";
 import { resolveStage, type StageLocation } from "./workflow/manifest.ts";
 
 const usage = `客户端提取
+  client sync [--jobs 1-32]
   client import --source PATH
   init [--snapshot ID]
   extract --environment ID|NAME
@@ -25,6 +27,7 @@ LOOMIX_DATA_ROOT 必须指向共享数据目录。package 生成网站资源包�
 
 const commands = {
   client: null,
+  "client sync": null,
   "client import": "source",
   init: "snapshot",
   extract: "environment",
@@ -51,6 +54,7 @@ async function main(): Promise<void> {
     help: { type: "boolean", short: "h" },
   };
   if (option) options[option] = { type: "string" };
+  if (command === "client sync") options.jobs = { type: "string" };
   const { values, tokens } = parseArgs({
     args,
     tokens: true,
@@ -76,11 +80,12 @@ async function main(): Promise<void> {
   if (argument !== undefined && option === "snapshot") assertIdentity(argument, option);
 
   switch (command) {
+    case "client sync":
     case "client import": {
-      const snapshot = await importClient(
-        path.resolve(repoRoot, requireArgument(argument)),
-        profile.paths,
-      );
+      const snapshot =
+        command === "client sync"
+          ? await syncClient(Number(values.jobs ?? 6))
+          : await importClient(path.resolve(repoRoot, requireArgument(argument)), profile.paths);
       console.log(
         `client-snapshot-id: ${snapshot.id}\nclient-snapshot-directory: ${snapshot.directory}`,
       );
