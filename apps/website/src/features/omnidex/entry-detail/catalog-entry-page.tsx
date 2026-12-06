@@ -5,7 +5,6 @@ import type { CatalogEntryDetail } from "./catalog-entry-detail";
 import { catalogDetailImageAspect } from "../category";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
-import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
 import { dressUpDetailPresentation } from "../dress-up/detail-presentation";
 import type { HairDyeingRegion, ReadHairDyeing } from "../dress-up/hair-dyeing";
@@ -108,7 +107,6 @@ export function CatalogEntryPage({
   const detailSections = [...sections];
   if (model.category === "miscellaneous")
     detailSections.push(...utilityUseSections(model.payments, utilityDyeing));
-  const { basicFields, encounterFields } = isletRelationFields(islets);
   const { acquisitionHints } = record.record;
   const acquisitionLabel =
     "memberKind" in record.record
@@ -117,25 +115,29 @@ export function CatalogEntryPage({
         : "套装获取提示"
       : "获取方式";
   const groups = overviewFieldGroups(overview, presentation, {
-    basicFields: [
-      ...outfitOwnerFields(owner),
-      ...basicFields,
-      ...(model.category === "creatures" && model.detail.kind === "item"
+    basicFields: outfitOwnerFields(owner),
+    ...isletRelationFields(islets),
+    relatedFields:
+      model.category === "creatures" && model.detail.kind === "item"
         ? relatedVignetteFields(vignettes)
-        : []),
+        : [],
+    acquisitionFields: [
       {
-        ...textField(acquisitionLabel, acquisitionHints?.join("\n")),
-        fullWidth: true,
+        kind: "textList",
+        label: acquisitionLabel,
+        value: acquisitionHints ?? [],
+        separator: " ·",
       },
+    ],
+    priceFields: [
       {
         kind: "content",
         label: "购买价格",
         value: quotes?.length ? <PurchasePrices shops={quotes} /> : null,
         anchor: "purchase-offers",
-        fullWidth: true,
+        fullWidth: (quotes?.length ?? 0) > 1,
       },
     ],
-    encounterFields,
     giftPreferences: giftPreferenceGroup(gifts),
   });
   if (useSections) detailSections.push(...useSections);

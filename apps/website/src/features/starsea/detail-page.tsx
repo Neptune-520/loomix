@@ -13,7 +13,7 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
   const neighborFields = islet.regions.map<DetailField>((region) => ({
     kind: "content",
-    label: islet.regions.length > 1 ? `关联友邻（${region.name}）` : "关联友邻",
+    label: islet.regions.length > 1 ? `候选邂逅友邻（${region.name}）` : "候选邂逅友邻",
     anchor: region.encounterAnchor,
     value: region.neighbors.length ? <NeighborAvatars neighbors={region.neighbors} /> : null,
   }));
@@ -58,9 +58,9 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
                 destination: { to: "/starsea", search: { region: id } },
               })),
             },
-            ...neighborFields,
           ],
         },
+        { title: "关联条目", fields: neighborFields },
       ]}
       sections={sections}
     />
